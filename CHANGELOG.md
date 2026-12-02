@@ -26,7 +26,7 @@
 
 ## 0.2.0
 
-- Improved logging for messsage send
+- Improved logging for message send
 - Specific handling for Teltonika odd 422 status when SMS can't be sent immediately
 - Auto default the Modem ID, and show the Modem Type in dialog
 - Fix cancellation of retry loop

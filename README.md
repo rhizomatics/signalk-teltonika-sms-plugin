@@ -33,7 +33,7 @@ Messages can be prefixed with the alarm state, e.g. `CRITICAL`, and optionally b
 
 ### 1. Create a non-root RutOS user
 
-Root credentials (the `admin` user) will work but best be avoided if possible - for best security, create a dedicated user or re-use an existing SignalK user and give it only the permissions it needs.
+Root credentials (the `admin` user) will work but best be avoided if possible - for best security, create a dedicated user or reuse an existing SignalK user and give it only the permissions it needs.
 
 1. RutOS web UI: **System -> Administration -> Users -> Add**.
 2. On that user's **Permissions** tab, confirmed by testing: grant either write access to **All Pages**, or specifically write access to the **Services -> Mobile Utilities -> Messages -> Send**
