@@ -18,6 +18,22 @@ test("formatNotificationText trims a trailing separator when the message is empt
   assert.equal(text, "navigation.anchor.maxRadius:");
 });
 
+test("formatNotificationText puts the notification's location after the path", () => {
+  const text = formatNotificationText(
+    ALARM_STATE.alarm,
+    "electrical.batteries.house.voltage",
+    "low",
+    true,
+    "Engine Room",
+  );
+  assert.equal(text, "[ALARM] electrical.batteries.house.voltage (Engine Room): low");
+});
+
+test("formatNotificationText ignores a blank location", () => {
+  const text = formatNotificationText(ALARM_STATE.warn, "tanks.fuel.0.currentLevel", "low", false, "  ");
+  assert.equal(text, "tanks.fuel.0.currentLevel: low");
+});
+
 test("applyLengthLimit returns the original text unsplit when it already fits", () => {
   assert.deepEqual(applyLengthLimit("short message", 160, "truncate"), ["short message"]);
   assert.deepEqual(applyLengthLimit("short message", 160, "split"), ["short message"]);

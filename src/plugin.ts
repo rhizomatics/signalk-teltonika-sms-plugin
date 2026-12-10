@@ -22,7 +22,7 @@ function stripNotificationsPrefix(path: string): string {
   return path.startsWith(NOTIFICATIONS_PREFIX) ? path.slice(NOTIFICATIONS_PREFIX.length) : path;
 }
 
-function isNotificationValue(value: unknown): value is { state: ALARM_STATE; message?: string } {
+function isNotificationValue(value: unknown): value is { state: ALARM_STATE; message?: string; location?: unknown } {
   return typeof value === "object" && value !== null && "state" in value;
 }
 
@@ -112,7 +112,14 @@ export function createPlugin(app: ServerAPI): Plugin {
         notifyOnClear: pluginConfig.notifyOnClear,
       });
       if (!shouldNotify) return;
-      const fullText = formatNotificationText(state, path, delta.value.message ?? "", pluginConfig.includeStatePrefix);
+      const location = typeof delta.value.location === "string" ? delta.value.location : undefined;
+      const fullText = formatNotificationText(
+        state,
+        path,
+        delta.value.message ?? "",
+        pluginConfig.includeStatePrefix,
+        location,
+      );
       const parts = applyLengthLimit(fullText, pluginConfig.smsMaxLength, pluginConfig.overLengthBehavior);
       parts.forEach((text, index) => {
         const label = parts.length > 1 ? `${path} (part ${index + 1}/${parts.length})` : path;

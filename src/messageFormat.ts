@@ -2,15 +2,21 @@ import { ALARM_STATE } from "./alarmState";
 
 export type OverLengthBehavior = "truncate" | "split";
 
-/** Builds the notification text before any length limiting - `includeStatePrefix` prepends the alarm state, upper-cased, e.g. "[ALARM] navigation.anchor.maxRadius: dragging". */
+/**
+ * Builds the notification text before any length limiting - `includeStatePrefix` prepends the alarm state,
+ * upper-cased, e.g. "[ALARM] navigation.anchor.maxRadius: dragging". A notification's `location` (display text
+ * such as "Engine Room", from NMEA 2000 alerts or plugins on SignalK server 2.38.0+) follows the path in brackets.
+ */
 export function formatNotificationText(
   state: ALARM_STATE,
   path: string,
   message: string,
   includeStatePrefix: boolean,
+  location?: string,
 ): string {
   const prefix = includeStatePrefix ? `[${state.toUpperCase()}] ` : "";
-  return `${prefix}${path}: ${message}`.trim();
+  const where = location?.trim() ? ` (${location.trim()})` : "";
+  return `${prefix}${path}${where}: ${message}`.trim();
 }
 
 /**

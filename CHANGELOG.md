@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Include a notification's location, e.g. `(Engine Room)`, after its path in the SMS text (SignalK server 2.38.0+)
+
 ## 0.3.2
 
 - Fix startup failure `Cannot find module '@signalk/server-api'` when installed on a SignalK server
