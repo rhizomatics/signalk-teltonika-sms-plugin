@@ -23,7 +23,7 @@ Messages can be prefixed with the alarm state, e.g. `CRITICAL`, and optionally b
 - **Rate limit**: a sliding window caps SMS volume/cost (default 10 per 60 minutes). A
   notification at or above "Bypass priority" (default `alarm`) always sends regardless - so an anchor-drag emergency is never silently dropped because earlier chatter used up the quota.
 - **Retries**: a failed send is retried (default 3 attempts, 30s apart) before being logged and given up on.
-- **Message text**: with "Prefix the message with the alarm state" on (default), each text starts with the upper-cased state, e.g. `[ALARM] navigation.anchor.maxRadius: dragging`. Texts longer than "SMS length limit" (default 160 characters) are handled per "Over-length message handling":
+- **Message text**: with "Prefix the message with the alarm state" on (default), each text starts with the upper-cased state, e.g. `[ALARM] navigation.anchor.maxRadius: dragging`. A notification that carries a location (SignalK server 2.38.0+, e.g. from an NMEA 2000 alert) shows it after the path: `[ALARM] electrical.batteries.house.voltage (Engine Room): low`. Texts longer than "SMS length limit" (default 160 characters) are handled per "Over-length message handling":
   either truncated with a trailing `...`, or split into multiple texts each suffixed
   `... {n}/{total}` (e.g. `... 1/4`) so the recipient can tell more parts follow.
 - Recipients are texted **individually and sequentially**, not concurrently, so the rate limit stays accurate and the router's session token isn't raced.
