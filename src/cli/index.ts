@@ -5,7 +5,9 @@ import { requireE164PhoneNumber } from "../phoneNumber";
 import { logDebug, setLogLevel } from "./log";
 
 export const program = new Command();
-program.name("teltonika-sms-cli").description("Local CLI for testing the Teltonika RutOS SMS API without a running SignalK server");
+program
+  .name("teltonika-sms-cli")
+  .description("Local CLI for testing the Teltonika RutOS SMS API without a running SignalK server");
 
 program.option("-l, --log-level <level>", "log verbosity: info or debug (e.g. trace which URLs are fetched)", "info");
 program.hook("preAction", () => {
@@ -19,7 +21,10 @@ function routerOptions(cmd: Command): Command {
       "--user <username>",
       "preferably a non-root RutOS user with ACL access to the messages API - see the README, or `acl` below",
     )
-    .option("--password <password>", "RutOS password - prefer $TELTONIKA_SMS_PASSWORD instead, so it isn't left in shell history")
+    .option(
+      "--password <password>",
+      "RutOS password - prefer $TELTONIKA_SMS_PASSWORD instead, so it isn't left in shell history",
+    )
     .option("--no-insecure", "reject the router's certificate instead of allowing a self-signed one (RutOS's default)");
 }
 
@@ -41,13 +46,13 @@ function makeClient(opts: { routerUrl: string; user: string; password?: string; 
   });
 }
 
-routerOptions(program.command("login").description("Test credentials against the router and print the session token's expiry")).action(
-  async (opts) => {
-    const client = makeClient(opts);
-    await client.login();
-    console.log(`login OK as "${opts.user}"`);
-  },
-);
+routerOptions(
+  program.command("login").description("Test credentials against the router and print the session token's expiry"),
+).action(async (opts) => {
+  const client = makeClient(opts);
+  await client.login();
+  console.log(`login OK as "${opts.user}"`);
+});
 
 routerOptions(program.command("modems").description('List modem status from "/api/messages/storage/status"'))
   .option(

@@ -3,7 +3,12 @@ import { ALARM_STATE } from "./alarmState";
 export type OverLengthBehavior = "truncate" | "split";
 
 /** Builds the notification text before any length limiting - `includeStatePrefix` prepends the alarm state, upper-cased, e.g. "[ALARM] navigation.anchor.maxRadius: dragging". */
-export function formatNotificationText(state: ALARM_STATE, path: string, message: string, includeStatePrefix: boolean): string {
+export function formatNotificationText(
+  state: ALARM_STATE,
+  path: string,
+  message: string,
+  includeStatePrefix: boolean,
+): string {
   const prefix = includeStatePrefix ? `[${state.toUpperCase()}] ` : "";
   return `${prefix}${path}: ${message}`.trim();
 }

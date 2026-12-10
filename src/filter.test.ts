@@ -36,7 +36,11 @@ test("matchesFilter with empty include list matches every path at/above priority
 });
 
 test("matchesFilter requires at least one include pattern to match when the list is non-empty", () => {
-  const config = { minPriority: ALARM_STATE.nominal, includePatterns: ["^navigation\\.anchor\\."], excludePatterns: [] };
+  const config = {
+    minPriority: ALARM_STATE.nominal,
+    includePatterns: ["^navigation\\.anchor\\."],
+    excludePatterns: [],
+  };
   assert.equal(matchesFilter("navigation.anchor.maxRadius", ALARM_STATE.alarm, config), true);
   assert.equal(matchesFilter("propulsion.port.temperature", ALARM_STATE.alarm, config), false);
 });

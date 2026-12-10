@@ -1,6 +1,13 @@
 import type { Path, Plugin, ServerAPI } from "@signalk/server-api";
 import { ALARM_STATE } from "./alarmState";
-import { clearSendTestMessage, configSchema, configUiSchema, defaultConfig, persistModemId, PluginConfig } from "./config";
+import {
+  clearSendTestMessage,
+  configSchema,
+  configUiSchema,
+  defaultConfig,
+  persistModemId,
+  PluginConfig,
+} from "./config";
 import { TeltonikaClient } from "./teltonika/client";
 import { RateLimiter } from "./rateLimiter";
 import { SmsSender } from "./smsSender";
@@ -113,7 +120,9 @@ export function createPlugin(app: ServerAPI): Plugin {
       });
     });
 
-    app.setPluginStatus(`Relaying notifications to ${pluginConfig.recipients.length} recipient(s) via modem "${modemId}"`);
+    app.setPluginStatus(
+      `Relaying notifications to ${pluginConfig.recipients.length} recipient(s) via modem "${modemId}"`,
+    );
 
     if (pluginConfig.sendTestMessage) {
       app.setPluginStatus("Sending confirmation test message...");
@@ -126,9 +135,13 @@ export function createPlugin(app: ServerAPI): Plugin {
         .then((ok) => {
           if (ok) {
             clearSendTestMessage(app);
-            app.setPluginStatus(`Test message sent - relaying notifications to ${pluginConfig.recipients.length} recipient(s)`);
+            app.setPluginStatus(
+              `Test message sent - relaying notifications to ${pluginConfig.recipients.length} recipient(s)`,
+            );
           } else {
-            app.setPluginStatus("Test message failed to send - check router/credentials/modem/recipients and see the plugin log");
+            app.setPluginStatus(
+              "Test message failed to send - check router/credentials/modem/recipients and see the plugin log",
+            );
           }
         });
     }

@@ -122,7 +122,14 @@ export function persistModemId(app: ServerAPI, modemId: string): Promise<void> {
  * flat-visited-set cycle checker (CI's `schema check`) even though it isn't actually one.
  */
 function priorityValues(): ALARM_STATE[] {
-  return [ALARM_STATE.nominal, ALARM_STATE.normal, ALARM_STATE.alert, ALARM_STATE.warn, ALARM_STATE.alarm, ALARM_STATE.emergency];
+  return [
+    ALARM_STATE.nominal,
+    ALARM_STATE.normal,
+    ALARM_STATE.alert,
+    ALARM_STATE.warn,
+    ALARM_STATE.alarm,
+    ALARM_STATE.emergency,
+  ];
 }
 
 export function configSchema(modems: ModemStatusEntry[] = []): object {
@@ -142,7 +149,8 @@ export function configSchema(modems: ModemStatusEntry[] = []): object {
       },
       allowSelfSignedCert: {
         type: "boolean",
-        title: "Allow the router's self-signed HTTPS certificate (RutOS's default - leave on unless you've replaced it)",
+        title:
+          "Allow the router's self-signed HTTPS certificate (RutOS's default - leave on unless you've replaced it)",
         description:
           "RutOS ships a self-signed certificate out of the box - leave this on unless you've replaced it with one your network trusts. Has no effect over a plain http:// URL.",
         default: defaults.allowSelfSignedCert,
@@ -150,7 +158,8 @@ export function configSchema(modems: ModemStatusEntry[] = []): object {
       username: {
         type: "string",
         title: "Username",
-        description: "Preferably a non-root RutOS user with ACL access to the messages API - see the README for how to create one.",
+        description:
+          "Preferably a non-root RutOS user with ACL access to the messages API - see the README for how to create one.",
       },
       password: { type: "string", title: "Password" },
       modemId: {
@@ -160,7 +169,9 @@ export function configSchema(modems: ModemStatusEntry[] = []): object {
           "Id like `1-1`, shown with its modem type in brackets below once known. Auto-picked on plugin start if left blank - the " +
           "only modem if there's just one, otherwise the first (alphabetically) with a SIM inserted. Refreshed from the router's " +
           'API - tick "Refresh modem list on start" below if this is empty or stale.',
-        ...(modems.length > 0 ? { enum: modems.map((modem) => modem.modem_id), enumNames: modems.map(modemLabel) } : {}),
+        ...(modems.length > 0
+          ? { enum: modems.map((modem) => modem.modem_id), enumNames: modems.map(modemLabel) }
+          : {}),
       },
       refreshModemsOnStart: {
         type: "boolean",
@@ -172,7 +183,8 @@ export function configSchema(modems: ModemStatusEntry[] = []): object {
       recipients: {
         type: "array",
         title: "Recipient phone numbers",
-        description: 'International format with a leading "+" and country code, e.g. "+447123456789" - not a local/national number.',
+        description:
+          'International format with a leading "+" and country code, e.g. "+447123456789" - not a local/national number.',
         items: { type: "string", pattern: E164_PATTERN.source },
       },
       minPriority: {

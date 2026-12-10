@@ -12,6 +12,8 @@ export function isE164PhoneNumber(number: string): boolean {
 
 export function requireE164PhoneNumber(number: string): void {
   if (!isE164PhoneNumber(number)) {
-    throw new Error(`"${number}" is not an international phone number - expected a leading "+" and country code, e.g. "+447123456789"`);
+    throw new Error(
+      `"${number}" is not an international phone number - expected a leading "+" and country code, e.g. "+447123456789"`,
+    );
   }
 }
