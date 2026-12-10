@@ -126,7 +126,9 @@ export class SmsSender {
         }
         const message = (err as Error).message;
         if (attempt === attempts) {
-          this.logger.error(`giving up sending SMS to ${recipient} for "${job.label}" after ${attempts} attempt(s): ${message}`);
+          this.logger.error(
+            `giving up sending SMS to ${recipient} for "${job.label}" after ${attempts} attempt(s): ${message}`,
+          );
           return false;
         }
         this.logger.debug(

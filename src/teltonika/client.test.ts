@@ -155,7 +155,10 @@ test("re-authenticates once when the router rejects the cached token as unauthor
     async (req, res) => {
       if (req.method === "POST" && req.url === "/api/login") {
         loginRequests++;
-        respondJson(res, 200, { success: true, data: { username: "user", token: `tok-${loginRequests}`, expires: 299 } });
+        respondJson(res, 200, {
+          success: true,
+          data: { username: "user", token: `tok-${loginRequests}`, expires: 299 },
+        });
         return;
       }
       if (req.method === "POST" && req.url === "/api/messages/actions/send") {
@@ -185,7 +188,10 @@ test("re-logs in once the cached token's reported expiry has passed", async () =
     async (req, res) => {
       if (req.method === "POST" && req.url === "/api/login") {
         loginRequests++;
-        respondJson(res, 200, { success: true, data: { username: "user", token: `tok-${loginRequests}`, expires: 60 } });
+        respondJson(res, 200, {
+          success: true,
+          data: { username: "user", token: `tok-${loginRequests}`, expires: 60 },
+        });
         return;
       }
       if (req.method === "GET" && req.url === "/api/messages/storage/status") {
@@ -195,7 +201,10 @@ test("re-logs in once the cached token's reported expiry has passed", async () =
       respondJson(res, 404, { success: false });
     },
     async (baseUrl) => {
-      const client = new TeltonikaClient({ baseUrl, username: "user", password: "pass", allowSelfSignedCert: false }, () => now);
+      const client = new TeltonikaClient(
+        { baseUrl, username: "user", password: "pass", allowSelfSignedCert: false },
+        () => now,
+      );
       await client.getModemStatus({ refresh: true });
       assert.equal(loginRequests, 1);
 

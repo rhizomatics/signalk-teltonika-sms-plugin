@@ -74,7 +74,11 @@ async function request<T>(baseUrl: string, opts: RequestOptions): Promise<T> {
   try {
     json = text ? JSON.parse(text) : undefined;
   } catch {
-    throw new TeltonikaApiError(`non-JSON response from ${opts.method} ${url} (${response.status})`, response.status, text);
+    throw new TeltonikaApiError(
+      `non-JSON response from ${opts.method} ${url} (${response.status})`,
+      response.status,
+      text,
+    );
   }
   if (!response.ok || response.status === 401 || response.status === 403) {
     throw new TeltonikaApiError(`${opts.method} ${url} failed (${response.status})`, response.status, json);
