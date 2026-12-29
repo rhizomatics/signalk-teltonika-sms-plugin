@@ -108,7 +108,7 @@ await check(VERSION ? "installs from the App Store" : "installs the packed plugi
   if (!VERSION) {
     // readable by the server's own user, whose folder it's installed in
     await docker("exec", "-u", "root", SIGNALK, "chmod", "644", "/tmp/plugin.tgz");
-    await docker("exec", "-w", "/home/node/.signalk", SIGNALK, "npm", "install", "--ignore-scripts", "/tmp/plugin.tgz");
+    await docker("exec", SIGNALK, "sh", "-c", "cd ~/.signalk && npm install --ignore-scripts /tmp/plugin.tgz");
     return;
   }
   await api("POST", `/skServer/appstore/install/${PACKAGE}/${VERSION}`);
