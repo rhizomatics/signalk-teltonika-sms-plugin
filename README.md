@@ -20,12 +20,14 @@ Messages can be prefixed with the alarm state, e.g. `CRITICAL`, and optionally b
 - **Priority**: only notifications at or above "Minimum priority" (default `alert`) are relayed.
 - **Path patterns**: optional include/exclude regex lists against the notification path with the `notifications.` prefix stripped, e.g. `navigation.anchor.maxRadius`. Leave both empty to match every path ("globally").
 - **Clearing**: with "Also notify when an alarm clears" on (default), a matched notification dropping back to `normal`/`nominal` also sends a text, even though that state alone is below "Minimum priority" - so "anchor alarm cleared" reaches you too.
-- **Rate limit**: a sliding window caps SMS volume/cost (default 10 per 60 minutes). A
+- **Rate limit**: a sliding window caps SMS volume/cost (default 10 texts per 60 minutes). Every text counts, so a notification to two
+  recipients is two, and more if it's split. When only some of them fit, the recipients listed first get theirs. A
   notification at or above "Bypass priority" (default `alarm`) always sends regardless - so an anchor-drag emergency is never silently dropped because earlier chatter used up the quota.
 - **Retries**: a failed send is retried (default 3 attempts, 30s apart) before being logged and given up on.
 - **Message text**: with "Prefix the message with the alarm state" on (default), each text starts with the upper-cased state, e.g. `[ALARM] navigation.anchor.maxRadius: dragging`. A notification that carries a location (SignalK server 2.38.0+, e.g. from an NMEA 2000 alert) shows it after the path: `[ALARM] electrical.batteries.house.voltage (Engine Room): low`. Texts longer than "SMS length limit" (default 160 characters) are handled per "Over-length message handling":
   either truncated with a trailing `...`, or split into multiple texts each suffixed
   `... {n}/{total}` (e.g. `... 1/4`) so the recipient can tell more parts follow.
+- **Status**: the plugin logs in to the router when it starts, and shows an error in place of _Relaying notifications_ if it can't, or if the last SMS couldn't be sent. A router that can't be reached is tried again every minute. A login that's refused isn't, so save the settings again once it's fixed.
 - Recipients are texted **individually and sequentially**, not concurrently, so the rate limit stays accurate and the router's session token isn't raced.
 - On restart, already-active notifications are silently re-learned (not re-texted) - a plugin restart doesn't re-fire an alarm you were already texted about.
 

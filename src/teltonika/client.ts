@@ -122,6 +122,12 @@ export class TeltonikaClient {
       path: "/api/login",
       body: { username: this.config.username, password: this.config.password },
       allowSelfSignedCert: this.config.allowSelfSignedCert,
+    }).catch((err: unknown) => {
+      if (err instanceof TeltonikaApiError && (err.status === 401 || err.status === 403)) {
+        const message = `the router refused the login, check the username and password (${err.status})`;
+        throw new TeltonikaApiError(message, err.status, err.body);
+      }
+      throw err;
     });
     if (!response.success || !response.data) {
       throw new TeltonikaApiError(`login failed: ${describeErrors(response.errors)}`, 200, response);

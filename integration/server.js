@@ -14,6 +14,8 @@ const SERVER = process.env.SIGNALK_URL || "http://localhost:3000";
 const PLUGIN_ID = "signalk-teltonika-sms-plugin";
 const RECIPIENT = "+447700900123"; // from Ofcom's range for drama
 
+const PASSWORD = "pretend";
+
 const sent = [];
 
 // The parts of RutOS's API the plugin uses, in the shapes src/teltonika/types.ts describes
@@ -23,6 +25,7 @@ const router = http.createServer(async (req, res) => {
   let data;
   switch (`${req.method} ${req.url}`) {
     case "POST /api/login":
+      if (JSON.parse(body).password !== PASSWORD) break;
       data = { username: "signalk", token: "token", expires: 300 };
       break;
     case "GET /api/messages/storage/status":
@@ -32,7 +35,7 @@ const router = http.createServer(async (req, res) => {
       sent.push(JSON.parse(body).data);
       data = { sms_used: 1 };
   }
-  res.writeHead(data ? 200 : 404, { "Content-Type": "application/json" });
+  res.writeHead(data ? 200 : req.url === "/api/login" ? 401 : 404, { "Content-Type": "application/json" });
   res.end(JSON.stringify({ success: Boolean(data), data }));
 });
 
@@ -46,6 +49,13 @@ async function configure(enabled, configuration = {}) {
   });
   assert.ok(res.ok, `saving the plugin's settings gave ${res.status}: ${await res.text()}`);
 }
+
+const settings = (password) => ({
+  routerBaseUrl: `http://127.0.0.1:${router.address().port}`,
+  username: "signalk",
+  password,
+  recipients: [RECIPIENT],
+});
 
 let stream;
 let status = "";
@@ -97,12 +107,7 @@ after(async () => {
 });
 
 test("starts, and finds the router's modem", async () => {
-  await configure(true, {
-    routerBaseUrl: `http://127.0.0.1:${router.address().port}`,
-    username: "signalk",
-    password: "pretend",
-    recipients: [RECIPIENT],
-  });
+  await configure(true, settings(PASSWORD));
   await waitFor(
     () => /Relaying notifications to 1 recipient\(s\) via modem "1-1"/.test(status),
     () => `Never started relaying, last status was "${status}"`,
@@ -117,4 +122,12 @@ test("sends an SMS for an alarm", async () => {
   );
   await sleep(1000); // long enough for a second one, sent by mistake
   assert.deepEqual(sent, [{ modem: "1-1", number: RECIPIENT, message: "[ALARM] navigation.anchor: dragging" }]);
+});
+
+test("shows a wrong router password as an error", async () => {
+  await configure(true, settings("wrong"));
+  await waitFor(
+    () => status.startsWith("error: SMS can't be sent - the router refused the login"),
+    () => `No error shown, last status was "${status}"`,
+  );
 });

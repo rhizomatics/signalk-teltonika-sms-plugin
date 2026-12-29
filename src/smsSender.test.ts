@@ -212,3 +212,50 @@ test("processes enqueued jobs sequentially, in order", async () => {
   await Promise.all([first, second]);
   assert.deepEqual(order, ["first", "second"]);
 });
+
+test("counts every text against the rate limit, not every job", async () => {
+  const sentTo: string[] = [];
+  const logger = fakeLogger();
+  const sender = new SmsSender(
+    fakeClient(async (_modemId, number, message) => {
+      sentTo.push(`${number} ${message}`);
+    }),
+    new RateLimiter({ maxMessages: 3, windowMinutes: 60, bypassPriority: ALARM_STATE.alarm }),
+    { modemId: "1-1", recipients: ["+447123456789", "+447987654321"], retryCount: 1, retryPauseSeconds: 1 },
+    logger,
+    noSleep,
+  );
+
+  assert.equal(await sender.enqueue({ priority: ALARM_STATE.alert, text: "one", label: "a" }), true);
+  assert.equal(await sender.enqueue({ priority: ALARM_STATE.alert, text: "two", label: "b" }), false);
+  assert.equal(await sender.enqueue({ priority: ALARM_STATE.alarm, text: "alarm", label: "c" }), true);
+  assert.deepEqual(sentTo, [
+    "+447123456789 one",
+    "+447987654321 one",
+    "+447123456789 two",
+    "+447123456789 alarm",
+    "+447987654321 alarm",
+  ]);
+  assert.ok(logger.error$.some((m) => m.includes("rate limit") && m.includes("+447987654321")));
+});
+
+test("reports whether the router took each job's texts, but not what never reached it", async () => {
+  const results: (string | undefined)[] = [];
+  let failing = true;
+  const sender = new SmsSender(
+    fakeClient(async () => {
+      if (failing) throw new Error("no answer");
+    }),
+    new RateLimiter({ maxMessages: 2, windowMinutes: 60, bypassPriority: ALARM_STATE.alarm }),
+    { modemId: "1-1", recipients: ["+447123456789"], retryCount: 2, retryPauseSeconds: 1 },
+    fakeLogger(),
+    noSleep,
+    (problem) => results.push(problem),
+  );
+
+  await sender.enqueue({ priority: ALARM_STATE.alert, text: "fails", label: "a" });
+  failing = false;
+  await sender.enqueue({ priority: ALARM_STATE.alert, text: "sends", label: "b" });
+  await sender.enqueue({ priority: ALARM_STATE.alert, text: "over the limit", label: "c" });
+  assert.deepEqual(results, ["no answer", undefined]);
+});
