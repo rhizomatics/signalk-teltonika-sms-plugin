@@ -1,11 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.3.4
 
-- Show an error as the plugin's status when the router can't be reached, refuses the username and password, or doesn't take an SMS. Before, it showed _Relaying notifications_ and only the server log had the problem
-  - The router is checked whenever the plugin starts, and every minute after that until it can be reached
-- Rate limit now counts every text sent, as the README said, rather than each notification. With several recipients, or messages split into parts, far more texts than the limit could be sent
-  - If you have more than one recipient, check whether the limit, 10 an hour unless you've changed it, is still enough. Notifications of _alarm_ priority and above are always sent, unless you've changed that
+- Show an error as the plugin's status when the router can't be reached, refuses the username and password, or doesn't take an SMS. Before, it showed _Relaying notifications_ and only the server log had the problem.
+  - The router is checked whenever the plugin starts, and every minute after that until it can be reached.
+- Rate limit now counts every text sent, as the README said, rather than each notification. With several recipients, or messages split into parts, far more texts than the limit could be sent.
+  - If you have more than one recipient, check whether the limit, 10 an hour unless you've changed it, is still enough. Notifications of _alarm_ priority and above are always sent ( unless defaults changed in config ).
 
 ## 0.3.3
 
