@@ -20,17 +20,20 @@ const sent = [];
 const router = http.createServer(async (req, res) => {
   let body = "";
   for await (const chunk of req) body += chunk;
-  const replies = {
-    "POST /api/login": () => ({ username: "signalk", token: "token", expires: 300 }),
-    "GET /api/messages/storage/status": () => [{ modem_id: "1-1", sim_inserted: 1, modem_type: "Pretend" }],
-    "POST /api/messages/actions/send": () => {
+  let data;
+  switch (`${req.method} ${req.url}`) {
+    case "POST /api/login":
+      data = { username: "signalk", token: "token", expires: 300 };
+      break;
+    case "GET /api/messages/storage/status":
+      data = [{ modem_id: "1-1", sim_inserted: 1, modem_type: "Pretend" }];
+      break;
+    case "POST /api/messages/actions/send":
       sent.push(JSON.parse(body).data);
-      return { sms_used: 1 };
-    },
-  };
-  const reply = replies[`${req.method} ${req.url}`];
-  res.writeHead(reply ? 200 : 404, { "Content-Type": "application/json" });
-  res.end(JSON.stringify(reply ? { success: true, data: reply() } : { success: false }));
+      data = { sms_used: 1 };
+  }
+  res.writeHead(data ? 200 : 404, { "Content-Type": "application/json" });
+  res.end(JSON.stringify({ success: Boolean(data), data }));
 });
 
 // The shared CI enables a plugin under an ID made from its package name, which isn't this plugin's ID, so it's loaded
