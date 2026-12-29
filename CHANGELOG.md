@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fix no SMS being sent for any notification, only the test message. The plugin listened for a path literally named `notifications.*`, which nothing publishes, so it showed _Relaying notifications_ but never did
 - Include a notification's location, e.g. `(Engine Room)`, after its path in the SMS text (SignalK server 2.38.0+)
 
 ## 0.3.2
