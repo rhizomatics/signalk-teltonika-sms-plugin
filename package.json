@@ -40,6 +40,7 @@
     "test": "node scripts/run-tests.js",
     "coverage": "node scripts/run-tests.js --coverage",
     "test:integration": "node --test integration/server.js",
+    "test:e2e": "bash e2e/run.sh",
     "prepublishOnly": "npm run build",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
