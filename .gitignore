@@ -6,3 +6,4 @@ coverage/
 .claude/settings.local.json
 support/
 .vscode/settings.json
+e2e/out/

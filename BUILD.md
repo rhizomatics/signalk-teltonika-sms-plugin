@@ -56,6 +56,22 @@ gh release create v1.4.0-beta.1 --target main --prerelease --title v1.4.0-beta.1
 - Under **Publishing access**, choose "Require two-factor authentication and disallow tokens".
 - GitHub repo → **Settings** → **Environments** → create `npm`.
 
+## End-to-end check
+
+[e2e/](e2e/) installs the plugin in the official SignalK server image, with a stand-in for the router, and checks that
+notifications become texts, as a user would set it up. It needs Docker, and ports 3000 and 8443 free. Nothing is sent
+to a real router:
+
+```bash
+npm run test:e2e                 # this checkout, packed as for npm
+VERSION=0.3.4 npm run test:e2e   # a published release, installed through the App Store
+```
+
+GitHub runs it for pull requests, and by hand from **Actions → End-to-end check**, once a staged version has been
+approved for example. It only reports: a failure doesn't block a merge or a release. When behaviour is changed on
+purpose, change the check in the same pull request. What the check expects comes from the README, not from what the
+plugin happens to do.
+
 ## Run Local CLI
 
 ```bash
