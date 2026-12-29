@@ -39,6 +39,7 @@
     "cli": "tsx src/cli/index.ts",
     "test": "node scripts/run-tests.js",
     "coverage": "node scripts/run-tests.js --coverage",
+    "test:integration": "node --test integration/server.js",
     "prepublishOnly": "npm run build",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",

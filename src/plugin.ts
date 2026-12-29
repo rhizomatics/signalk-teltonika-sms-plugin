@@ -101,8 +101,10 @@ export function createPlugin(app: ServerAPI): Plugin {
     }
 
     unsubscribe?.();
-    unsubscribe = app.streambundle.getSelfBus(`${NOTIFICATIONS_PREFIX}*` as Path).onValue((delta) => {
-      if (!isNotificationValue(delta.value)) return;
+    // Every path, filtered here: getSelfBus() takes an exact path, and treats a `*` as part of its name. With none it
+    // gives them all, as its docs say, though its type insists on one.
+    unsubscribe = app.streambundle.getSelfBus(undefined as unknown as Path).onValue((delta) => {
+      if (!delta.path.startsWith(NOTIFICATIONS_PREFIX) || delta.isMeta || !isNotificationValue(delta.value)) return;
       const path = stripNotificationsPrefix(delta.path);
       const state = delta.value.state;
       const shouldNotify = tracker.considerNotification(path, state, {
