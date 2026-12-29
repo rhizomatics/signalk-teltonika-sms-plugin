@@ -37,6 +37,8 @@ export interface Logger {
 export class SmsSender {
   private tail: Promise<unknown> = Promise.resolve();
   private stopped = false;
+  /** Why the router didn't take a text of the current job, if it didn't. */
+  private problem: string | undefined;
 
   constructor(
     private readonly client: TeltonikaClient,
@@ -44,6 +46,8 @@ export class SmsSender {
     private readonly config: SmsSenderConfig,
     private readonly logger: Logger,
     private readonly sleep: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    /** Told after each job that reached the router whether it took every text, or why it didn't. */
+    private readonly onResult: (problem?: string) => void = () => undefined,
   ) {}
 
   /**
@@ -75,10 +79,6 @@ export class SmsSender {
     if (this.stopped) {
       return false;
     }
-    if (!this.rateLimiter.allow(job.priority)) {
-      this.logger.error(`rate limit exceeded - dropped SMS for "${job.label}"`);
-      return false;
-    }
     if (!this.config.modemId) {
       this.logger.error(`no SMS modem configured - dropped SMS for "${job.label}"`);
       return false;
@@ -88,6 +88,8 @@ export class SmsSender {
       return false;
     }
     let allSucceeded = true;
+    let sentAny = false;
+    this.problem = undefined;
     for (const recipient of this.config.recipients) {
       try {
         requireE164PhoneNumber(recipient);
@@ -96,8 +98,18 @@ export class SmsSender {
         allSucceeded = false;
         continue;
       }
+      // For each text, not each job, as it's texts that cost money
+      if (!this.rateLimiter.allow(job.priority)) {
+        this.logger.error(`rate limit exceeded - dropped SMS to ${recipient} for "${job.label}"`);
+        allSucceeded = false;
+        continue;
+      }
       const sent = await this.sendWithRetries(recipient, job);
+      sentAny ||= sent;
       allSucceeded &&= sent;
+    }
+    if (!this.stopped && (this.problem || sentAny)) {
+      this.onResult(this.problem);
     }
     return allSucceeded;
   }
@@ -126,6 +138,7 @@ export class SmsSender {
         }
         const message = (err as Error).message;
         if (attempt === attempts) {
+          this.problem = message;
           this.logger.error(
             `giving up sending SMS to ${recipient} for "${job.label}" after ${attempts} attempt(s): ${message}`,
           );

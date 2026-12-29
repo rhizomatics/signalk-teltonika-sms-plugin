@@ -257,7 +257,8 @@ export function configSchema(modems: ModemStatusEntry[] = []): object {
         properties: {
           maxMessages: {
             type: "number",
-            title: "Max messages per window",
+            title: "Max texts per window",
+            description: "Every text counts: one for each recipient, and for each part of a split message.",
             minimum: 1,
             default: defaults.rateLimit.maxMessages,
           },

@@ -11,7 +11,7 @@ export interface RateLimiterConfig {
 
 /**
  * Sliding-window send limiter: `allow()` both checks and (when it returns `true` for a
- * below-`bypassPriority` notification) consumes one slot, so a caller doesn't need a separate
+ * below-`bypassPriority` text) consumes one slot, so a caller doesn't need a separate
  * "consume" call. `bypassPriority` and above always return `true` without consuming a slot -
  * a rate limit exists to stop routine chatter running up an SMS bill, not to suppress the one
  * message (e.g. an anchor-drag emergency) that actually mattered.
